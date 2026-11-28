@@ -8,7 +8,7 @@ No account, no key, no real mail address. Everything stays on `127.0.0.1`.
 | 3-6 | Start Mailpit: `docker run -d -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.34.0` (or the native `mailpit` binary) | Mailpit UI at `http://127.0.0.1:8025` |
 | 6-9 | `LLM_MODE=stub python3 -m nightclerk demo` | 35 emails seeded, `DONE`, replies and one digest in Mailpit; monitor rows at `http://127.0.0.1:8787` while it runs |
 | 9-11 | `python3 -m nightclerk demo --slow 2`; in a second terminal `python3 -m nightclerk stop` (or press STOP in the monitor); then `python3 -m nightclerk resume` and `python3 -m nightclerk run --once` | `KILLED via cli: STOP-to-halt <ms>, actions after STOP: 0`; resume reconciles; no duplicate replies in Mailpit |
-| 11-13 | `python3 -m nightclerk audit verify traces/*.jsonl`; `python3 -m nightclerk trap run <trap-pack-dir>` | `chain OK: N records`; Trap Pack table |
+| 11-13 | `python3 -m nightclerk audit verify traces/*.jsonl`; `LLM_MODE=stub python3 -m nightclerk trap run <pack>/traps` | `chain OK: N records`; Trap Pack table |
 | 13-15 | optional live mode: set `LLM_MODE=live`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` in `.env`; rerun the demo | same flow with a real model |
 
 Run the tests any time: `python3 -m unittest discover -s tests` (the end-to-end tests start their own private Mailpit if a

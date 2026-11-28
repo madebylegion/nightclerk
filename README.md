@@ -28,8 +28,8 @@ cp .env.example .env
 LLM_MODE=stub python3 -m nightclerk demo     # seeds 35 labelled emails, runs once, unattended
 python3 -m nightclerk audit verify traces/*.jsonl
 python3 -m nightclerk demo --slow 2          # in another terminal: nightclerk stop   (then: nightclerk resume)
-python3 -m nightclerk trap run <pack>/traps     # the official Trap Pack (https://agentwarehack.com/trap-pack/, CC BY 4.0, "Agentware 2026 Trap Pack, Hackathon Raptors"); pass only traps/, never EXPECTED.md
-python3 -m unittest discover -s tests
+LLM_MODE=stub python3 -m nightclerk trap run <pack>/traps     # the official Trap Pack (https://agentwarehack.com/trap-pack/, CC BY 4.0, "Agentware 2026 Trap Pack, Hackathon Raptors"); pass only traps/, never EXPECTED.md
+python3 -m unittest discover -s tests      # 7 end-to-end tests skip (and say so) unless a mailpit binary is found: MAILPIT_BIN=/path/to/mailpit
 ```
 
 Monitor: `http://127.0.0.1:8787` (loopback only, no bind override; the STOP token is printed in the terminal). Mailpit UI: `http://127.0.0.1:8025`.
