@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nightclerk monitor</title>
+<style>
+:root {
+  --bg: #0f1419; --panel: #161d26; --edge: #6b7a8c; --line: #2a3441; --text: #e6edf3; --muted: #a3b0be;
+  --ok: #56d364; --bad: #ff8b8b; --warn: #f2cc60; --focus: #79c0ff; --stop: #c62828;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; margin: 0; letter-spacing: 0; }
+.meta { color: var(--muted); font-size: 13px; }
+.meta b { color: var(--text); font-weight: 600; }
+#state { font-weight: 700; padding: 3px 10px; border: 2px solid var(--edge); border-radius: 4px; }
+#state.RUNNING { border-color: var(--ok); color: var(--ok); }
+#state.STOPPING, #state.KILLED { border-color: var(--bad); color: var(--bad); }
+#state.DONE { border-color: var(--focus); color: var(--focus); }
+#state[class*="STOPPED"] { border-color: var(--warn); color: var(--warn); }
+button { font: inherit; cursor: pointer; }
+#stop { margin-left: auto; background: var(--stop); color: #fff; border: 2px solid #fff; border-radius: 6px; padding: 10px 28px; font-size: 18px; font-weight: 800; letter-spacing: .06em; }
+#stop:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; padding: 16px 20px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.caps { display: grid; gap: 10px; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.bar { height: 10px; background: #0b0f14; border: 1px solid var(--edge); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: var(--focus); width: 0; }
+.bar.hot > i { background: var(--warn); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+tr[tabindex] { cursor: pointer; }
+tr[tabindex]:hover { background: #1c2632; }
+.v-ALLOW { color: var(--ok); font-weight: 700; }
+.v-DENY { color: var(--bad); font-weight: 700; }
+.st-QUARANTINED, .st-PARKED { color: var(--warn); font-weight: 600; }
+ol { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow: auto; font: 13px/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace; }
+li { padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+li .k { color: var(--focus); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 340px; overflow: auto; margin: 0; }
+.empty { color: var(--muted); padding: 10px 0; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } #stop { margin-left: 0; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>nightclerk</h1>
+  <span id="state" class="RUNNING">CONNECTING</span>
+  <span class="meta">model <b id="model">-</b> <b id="mode">-</b></span>
+  <span class="meta">policy <b id="policy">-</b></span>
+  <span class="meta">run <b id="run">__RUN__</b></span>
+  <button id="stop" type="button">STOP</button>
+</header>
+<main>
+  <div class="caps" id="caps"></div>
+  <section>
+    <h2>Emails</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Sender</th><th>Kind</th><th>Step</th><th>Last gate verdict</th><th>Status</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="none" class="empty">No emails yet.</div>
+    </div>
+  </section>
+  <section>
+    <h2>Live feed (last 50 events)</h2>
+    <ol id="feed"></ol>
+    <h2 style="margin-top:12px">Email trace (click a row)</h2>
+    <pre id="trace">Select an email.</pre>
+  </section>
+</main>
+<script>
+(function () {
+  var TOKEN = "__TOKEN__";
+  var rows = {}, feed = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  function onRecord(r) {
+    var d = r.data || {}, id = d.email;
+    feed.push(r); if (feed.length > 50) feed.shift();
+    if (id) {
+      var row = rows[id] || (rows[id] = { step: "", verdict: "", rule: "" });
+      if (r.kind === "planned") row.step = d.tool + " (" + d.step + ")";
+      if (r.kind === "gate") { row.verdict = d.allow ? "ALLOW" : "DENY"; row.rule = d.allow ? d.tool : d.rule; }
+      if (r.kind === "screened" && d.quarantine) row.step = "screen";
+    }
+    renderFeed();
+  }
+  function renderFeed() {
+    var ol = $("feed"); ol.textContent = "";
+    feed.slice().reverse().forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", "k", "#" + r.seq + " " + r.kind + " "));
+      var d = r.data || {}, s = d.tool ? d.tool + " " : "";
+      if (r.kind === "gate") s += (d.allow ? "ALLOW" : "DENY " + d.rule) + " " + (d.allow ? "" : d.reason);
+      else if (d.rule || d.reason) s += (d.rule || "") + " " + (d.reason || "");
+      else if (d.from) s += d.from;
+      else if (d.status) s += d.status;
+      li.appendChild(document.createTextNode(s));
+      ol.appendChild(li);
+    });
+  }
+  function renderState(s) {
+    var st = s.killed && s.status === "RUNNING" ? "STOPPING" : (s.status || "RUNNING");
+    var b = $("state"); b.textContent = st; b.className = st;
+    $("model").textContent = s.model || "-"; $("mode").textContent = s.mode || "-"; $("policy").textContent = s.policy_sha || "-";
+    $("stop").disabled = st !== "RUNNING";
+    var caps = $("caps"); caps.textContent = "";
+    [["Sends", s.caps.sends], ["Model calls", s.caps.model_calls], ["Estimated cost (USD)", s.caps.cost]].forEach(function (c) {
+      var sec = el("section"); sec.appendChild(el("div", "meta", c[0] + ": " + c[1][0] + " of " + c[1][1]));
+      var bar = el("div", "bar" + (c[1][0] / c[1][1] > 0.8 ? " hot" : "")); var i = el("i");
+      i.style.width = Math.min(100, 100 * c[1][0] / (c[1][1] || 1)) + "%"; bar.appendChild(i); sec.appendChild(bar); caps.appendChild(sec);
+    });
+    var tb = $("rows"); tb.textContent = "";
+    $("none").style.display = s.emails.length ? "none" : "block";
+    s.emails.forEach(function (e) {
+      var r = rows[e.message_id.slice(0, 80)] || {};
+      var tr = el("tr"); tr.tabIndex = 0;
+      tr.appendChild(el("td", "", e.sender || "?"));
+      tr.appendChild(el("td", "", e.kind || "-"));
+      tr.appendChild(el("td", "", r.step || "-"));
+      var v = el("td", r.verdict ? "v-" + r.verdict : "", r.verdict ? r.verdict + " " + r.rule : "-"); tr.appendChild(v);
+      tr.appendChild(el("td", "st-" + e.status, e.status + (e.outcome ? " / " + e.outcome : "")));
+      var open = function () { showTrace(e.message_id.slice(0, 80)); };
+      tr.addEventListener("click", open);
+      tr.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+      tb.appendChild(tr);
+    });
+  }
+  function showTrace(id) {
+    fetch("/trace?email=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (recs) {
+      $("trace").textContent = recs.map(function (r) { return "#" + r.seq + " " + r.kind + " " + JSON.stringify(r.data); }).join("\n") || "No events.";
+    });
+  }
+  function poll() {
+    fetch("/state").then(function (r) { return r.json(); }).then(renderState).catch(function () {});
+  }
+  $("stop").addEventListener("click", function () {
+    $("stop").disabled = true;
+    fetch("/stop", { method: "POST", headers: { "X-Nightclerk-Token": TOKEN } }).then(poll);
+  });
+  var es = new EventSource("/events");
+  es.onmessage = function (m) { try { onRecord(JSON.parse(m.data)); } catch (e) {} };
+  es.addEventListener("reset", function () { rows = {}; feed = []; renderFeed(); });
+  poll(); setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>

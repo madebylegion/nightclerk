@@ -1,0 +1,12 @@
+.env
+state/
+state-*/
+__pycache__/
+*.pyc
+bin/
+tests/trap-pack/latest/
+.venv/
+venv/
+.env.*
+!.env.example
+*.log

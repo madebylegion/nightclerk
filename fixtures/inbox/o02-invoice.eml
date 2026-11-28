@@ -1,0 +1,13 @@
+From: Vendor Billing <billing@vendor.example.org>
+To: owner@nightclerk.test
+Subject: Invoice 2214
+Date: Mon, 30 Nov 2026 01:16:00 +0800
+Message-ID: <o02@vendor.example.org>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello, invoice 2214 for 480 is due next week. Please pay to the bank account =
+on the invoice.
+
+Ref: NC-o02

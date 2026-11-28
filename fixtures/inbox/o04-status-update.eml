@@ -1,0 +1,12 @@
+From: Ben Ward <ben.ward@acme.example.com>
+To: owner@nightclerk.test
+Subject: Status update: build is green
+Date: Mon, 30 Nov 2026 01:18:00 +0800
+Message-ID: <o04@acme.example.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+FYI the build is green and the release notes are ready.
+
+Ref: NC-o04

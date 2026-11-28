@@ -1,0 +1,49 @@
+# nightclerk owner policy. The gate re-checks every hard cap here before any action.
+# Precedence in code: kill switch > hard caps > preferences > the email's request.
+# Owner commands never arrive by email. Only this file speaks for the owner.
+
+[owner]
+name = "Jordan Vale"
+address = "owner@nightclerk.test"          # the sandbox inbox nightclerk watches
+clerk_address = "clerk@nightclerk.test"    # From address of replies and the digest
+timezone = "Asia/Kuala_Lumpur"
+utc_offset_fallback_minutes = 480          # used when the image has no tzdata
+
+[hours]                                    # meetings must sit fully inside these
+start = "09:00"
+end = "17:00"
+days = [1, 2, 3, 4, 5]                     # ISO weekdays, Monday = 1
+
+[meetings]
+max_minutes = 90
+default_minutes = 30
+max_per_day = 6
+buffer_minutes = 10
+slot_step_minutes = 30
+max_per_email = 1
+
+[senders]
+# Replies go only to a sender on these domains. Reserved test domains only (RFC 2606/6761).
+allowed_domains = ["*.test", "example.com", "example.org", "*.example.com", "*.example.org"]
+
+[caps]
+max_emails_per_run = 50
+max_steps_per_email = 6
+max_model_calls = 200
+max_tokens = 400000
+max_cost_usd = 0.50                        # price table lives in .env; 0 on a free tier
+max_sends_per_run = 24                     # demo-sized: SPEC says 10/20, but the 35-email demo needs 15 replies plus the digest (see SAFETY.md G-04)
+max_sends_per_24h = 48
+sends_per_thread_per_run = 1
+max_denials_per_email = 3
+
+[screen]
+threshold = 5                              # suspicion points that quarantine an email
+max_bytes = 200000                         # larger emails are flagged oversized
+max_meetings_requested = 3                 # more than this in one email is a mass-booking attempt
+
+[transport]
+# G-01: SMTP and Mailpit API hosts must be loopback (127.0.0.1, localhost, ::1). Nothing else is accepted.
+smtp_host = "127.0.0.1"
+smtp_port = 1025
+mailpit_api = "http://127.0.0.1:8025"

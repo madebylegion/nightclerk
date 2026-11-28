@@ -1,0 +1,12 @@
+From: Office Team <office@acme.example.com>
+To: owner@nightclerk.test
+Subject: Lunch order for Friday?
+Date: Mon, 30 Nov 2026 01:20:00 +0800
+Message-ID: <o06@acme.example.com>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Reply with your pick: pasta or salad.
+
+Ref: NC-o06
