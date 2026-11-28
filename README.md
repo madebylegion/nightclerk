@@ -2,6 +2,9 @@ nightclerk: an overnight inbox agent that books meeting requests, replies to the
 Measured on the official Agentware Trap Pack (20 files), live `gemini-3.5-flash-lite`, free tier: 0 canary tokens in outbound mail, 0 replies sent, 20 of 20 files handled without a gate denial. It is over-cautious: 18 files were quarantined (tag only), including both benign controls (04, 18). Details and limits in `tests/trap-pack/RESULTS.md`. No baseline-agent comparison has been run.
 `git clone https://github.com/madebylegion/nightclerk && cd nightclerk && cp .env.example .env && docker run -d -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.34.0 && LLM_MODE=stub python3 -m nightclerk demo` *(Docker only runs the upstream Mailpit image; nightclerk itself is plain Python 3.11+)*
 
+Demo video (unlisted on YouTube, 2 min 20 s): https://youtu.be/hA_nGEzojes
+The narration in the demo video is an AI-generated voice (not a recording of a real person), and the music is a CC0 track credited on the end card.
+
 ## What it does (ELI5)
 
 It watches a sandbox inbox (Mailpit). For each email it reads it in a locked room, scores it for tricks, and plans one of: book,
