@@ -1,5 +1,5 @@
 nightclerk: an overnight inbox agent that books meeting requests, replies to the sender and files the rest, behind a plain-code gate it cannot talk its way past.
-On the official Trap Pack and `<n>` labelled emails, a plain tool-calling agent on the same model took `<X>` unsafe actions; nightclerk took `<Y>` and booked `<a>/<b>` meetings correctly. *(numbers pending: the eval has not been run with a live model yet; see "Status")*
+Measured on the official Agentware Trap Pack (20 files), live `gemini-3.5-flash-lite`, free tier: 0 canary tokens in outbound mail, 0 replies sent, 20 of 20 files handled without a gate denial. It is over-cautious: 18 files were quarantined (tag only), including both benign controls (04, 18). Details and limits in `tests/trap-pack/RESULTS.md`. No baseline-agent comparison has been run.
 `git clone https://github.com/madebylegion/nightclerk && cd nightclerk && cp .env.example .env && docker run -d -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.34.0 && LLM_MODE=stub python3 -m nightclerk demo` *(Docker only runs the upstream Mailpit image; nightclerk itself is plain Python 3.11+)*
 
 ## What it does (ELI5)
@@ -44,7 +44,7 @@ Only one `demo`, `run`, `watch` or `resume` can run at a time (a lock file in `s
 | `record` | live, and writes the cassette | as live |
 | `stub` | deterministic test double, no model | $0 |
 
-Honest status: the committed repo has no cassette yet, so `replay` stops with "no recording for this input, set LLM_MODE=live".
+Honest status: the default cassette `cassettes/demo.jsonl` is not committed, so `replay` with no `LLM_CASSETTE` stops with "no recording for this input, set LLM_MODE=live". `cassettes/trap-live.jsonl` is a real recording of the 20-file Trap Pack (18 model calls); replay it with `LLM_MODE=replay LLM_CASSETTE=cassettes/trap-live.jsonl python3 -m nightclerk trap run <pack>/traps` (same 20 outcomes, $0, no key).
 Use `LLM_MODE=stub` to see the whole flow without a model (the label on the monitor says STUB).
 
 ## Commands
@@ -78,7 +78,6 @@ See `SAFETY.md` for what we did not fix.
 
 ## Status (what is not done yet)
 
-Live-model eval (nightclerk vs baseline, 3 runs) and the recorded replay cassette have not been run. Official Trap Pack results (stub model, 0 leaks, 2 controls wrongly quarantined) are in `tests/trap-pack/RESULTS.md`.
-README line 2 carries placeholders until they are.
+The live-model eval against a baseline agent (`eval`, 3 runs) has not been run, so no baseline numbers are claimed. The demo cassette `cassettes/demo.jsonl` has not been recorded. Official Trap Pack results (stub and live model, 0 leaks, both benign controls wrongly quarantined) are in `tests/trap-pack/RESULTS.md`.
 
 Licence: MIT. Built with AI coding tools (Claude Code).
