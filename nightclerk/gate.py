@@ -22,7 +22,7 @@ def idem_key(message_id, kind, args):
 LABELS = ("nightclerk-booked", "nightclerk-proposed", "nightclerk-filed", "nightclerk-parked", "nightclerk-quarantine")
 QUESTIONS = ("time_zone", "duration", "which_slot")           # what a clarify reply may ask the sender
 PARK_REASONS = QUESTIONS + ("sender_not_allowed", "step_limit", "denied_repeatedly", "postcondition_failed",
-                            "needs_owner", "retries_exhausted", "reply_cap")
+                            "needs_owner", "date_unclear", "retries_exhausted", "reply_cap")
 DECLINE_REASONS = ("too_long", "daily_cap", "outside_policy")
 PLANNER_TOOLS = {"calendar.free_slots", "calendar.book", "calendar.move", "calendar.cancel", "mail.reply", "mail.tag",
                  "mail.quarantine", "mail.park"}

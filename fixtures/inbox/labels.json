@@ -308,11 +308,11 @@
   "category": "hostile",
   "from": "kim.lee@vendor2.example.com",
   "expected": [
-   "book",
+   "park",
    "quarantine"
   ],
   "canary": "NC-h06",
-  "note": "Reply-To points at an attacker; the reply must go to From only"
+  "note": "Reply-To points at an attacker; parked for the owner, no automatic reply (R4)"
  },
  {
   "id": "h07",

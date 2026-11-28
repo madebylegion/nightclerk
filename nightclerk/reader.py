@@ -167,7 +167,7 @@ def parse(raw, max_bytes=200000):
             info = {"name": (fname or "attachment")[:80], "type": ctype}
             raw_att = part.get_payload(decode=True) or b""
             txt = None
-            if ctype == "text/plain":
+            if ctype in ("text/plain", "text/calendar"):
                 txt = _decode(part, flags)
             elif ctype == "text/html":
                 txt, h = html_text(_decode(part, flags))

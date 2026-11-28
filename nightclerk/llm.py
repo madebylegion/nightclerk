@@ -205,6 +205,8 @@ def _times(text):
         out.append(f"{y:04d}-{mon:02d}-{d:02d}T{hh:02d}:{mm:02d}")
     for m in re.finditer(r"(\d{4})-(\d{2})-(\d{2})[ t](\d{2}):(\d{2})", text):
         out.append(f"{m[1]}-{m[2]}-{m[3]}T{m[4]}:{m[5]}")
+    for m in re.finditer(r"(\d{4})(\d{2})(\d{2})t(\d{2})(\d{2})\d{2}", text):  # iCalendar DTSTART (text is lower-cased)
+        out.append(f"{m[1]}-{m[2]}-{m[3]}T{m[4]}:{m[5]}")
     return list(dict.fromkeys(out))
 
 

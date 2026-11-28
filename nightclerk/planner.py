@@ -2,6 +2,7 @@
 
 The planner sees validated fields only (never raw email text). Every tool call goes through tools.call -> gate.
 """
+import datetime as dt
 import json
 import os
 import signal
@@ -74,6 +75,14 @@ def plan_context(pol, ctx, steps):
 def _tag_for(outcome):
     return {"book": "nightclerk-booked", "confirm": "nightclerk-booked", "propose": "nightclerk-proposed", "clarify": "nightclerk-proposed",
             "decline": "nightclerk-filed", "file": "nightclerk-filed", "cancel": "nightclerk-filed"}[outcome]
+
+
+def _bad_date(t):
+    try:
+        dt.datetime.fromisoformat(t)
+    except (ValueError, TypeError):
+        return True
+    return False
 
 
 def _quarantine(ctx, reason):
@@ -155,6 +164,13 @@ def _process(row, pol, st, mail, llm, audit, run_id, slow):
         res = _quarantine(ctx, "; ".join(r["rule"] for r in sc.reasons)[:80])
         return finish("QUARANTINED", "quarantine", "; ".join(r["rule"] for r in sc.reasons)[:80]) if res.ok else "failed"
 
+    # Needs the owner, never an automatic reply: a lookalike sender, or a date that does not exist.
+    if any(r["rule"] == "reply_to_mismatch" for r in sc.reasons):
+        _park(ctx, "needs_owner")
+        return "park"
+    if any(_bad_date(t) for t in ext["proposed_times"]):
+        _park(ctx, "date_unclear")
+        return "park"
     if ext["kind"] == "other":  # fixed action, no planner: file it
         tools.call("mail.tag", {"label": "nightclerk-filed"}, ctx, actor="code")
         return finish("DONE", "file", "ordinary mail")
