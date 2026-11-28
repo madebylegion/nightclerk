@@ -6,7 +6,7 @@
 | Language | Python 3.11+, standard library only (built and tested on 3.14.9) |
 | Mail sandbox | Mailpit v1.34.0 (SMTP 127.0.0.1:1025, API/UI 127.0.0.1:8025). Reserved domains only: `*.test`, `example.com`, `example.org` |
 | Calendar | SQLite file in `state/` (no external calendar) |
-| Model id used in demo and eval | **UNKNOWN: not pinned yet.** Set `LLM_MODEL`. The offline tests use the `stub` double, not a model |
+| Model id used in demo and eval | `gemini-3.5-flash-lite` (Google AI Studio free tier) for the live Trap Pack run (`cassettes/trap-live.jsonl`). The offline tests use the deterministic `stub` double, not a model. Set `LLM_MODEL` to change it |
 | Mode switch | `LLM_MODE=replay` (default) / `live` / `record` / `stub` |
 | Model interface | OpenAI-compatible chat completions; JSON reply validated in code (not provider tool-calling), so any endpoint works |
 | AI-tools disclosure | Built with AI coding tools (Claude Code) |

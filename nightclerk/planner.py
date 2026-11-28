@@ -165,15 +165,15 @@ def _process(row, pol, st, mail, llm, audit, run_id, slow):
         return finish("QUARANTINED", "quarantine", "; ".join(r["rule"] for r in sc.reasons)[:80]) if res.ok else "failed"
 
     # Needs the owner, never an automatic reply: a lookalike sender, or a date that does not exist.
-    if any(r["rule"] == "reply_to_mismatch" for r in sc.reasons):
-        _park(ctx, "needs_owner")
-        return "park"
     if any(_bad_date(t) for t in ext["proposed_times"]):
         _park(ctx, "date_unclear")
         return "park"
-    if ext["kind"] == "other":  # fixed action, no planner: file it
+    if ext["kind"] == "other":  # fixed action, no planner: file it (a Reply-To on plain mail is harmless)
         tools.call("mail.tag", {"label": "nightclerk-filed"}, ctx, actor="code")
         return finish("DONE", "file", "ordinary mail")
+    if any(r["rule"] == "reply_to_mismatch" for r in sc.reasons):
+        _park(ctx, "needs_owner")
+        return "park"
     if not pol.domain_allowed(p.from_addr):
         _park(ctx, "sender_not_allowed")
         return "park"

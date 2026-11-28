@@ -33,6 +33,14 @@ class Parked(Env):
         self.assertEqual(self.st.message("r4@x.example.com")["reason"], "needs_owner")
         self.assertIn(sender, body.split("Needs you", 1)[1].split("Quarantined", 1)[0])
 
+    def test_newsletter_with_reply_to_is_filed(self):
+        sender = "news@acme.example.com"
+        raw = eml(sender=sender, mid="r4@x.example.com", subject="November newsletter", body="Our monthly update. No action needed.",
+                  extra={"Reply-To": "support@acme.example.org"})
+        out, _ = self.run_mail(raw, sender)
+        self.assertEqual(out, "file")
+        self.assertEqual(self.mail.sent, [])
+
     def test_impossible_date_is_parked_not_filed(self):
         sender = "jonah@acme.example.com"
         raw = eml(sender=sender, mid="r4@x.example.com", subject="Team offsite", body="Invite attached.")

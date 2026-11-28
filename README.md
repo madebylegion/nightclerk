@@ -62,7 +62,7 @@ Policy lives in `policy.toml` (hours, caps, allowed domains: reserved test domai
 
 | Check | Result |
 |---|---|
-| Unit tests (`python3 -m unittest discover -s tests`, stdlib) | 134 tests, all pass (includes end-to-end tests against a private Mailpit) |
+| Unit tests (`python3 -m unittest discover -s tests`, stdlib) | 138 tests, all pass (includes end-to-end tests against a private Mailpit) |
 | Demo: 35 labelled emails (34 distinct, 1 duplicate delivery) | 8 booked (9 calendar events: one sender asked twice, the second ask was parked), 7 answered with times or a question, 2 need the owner, 8 quarantined, 9 filed; 15 replies + 1 digest |
 | Second run on the same inbox | 0 model calls, 0 new actions |
 | Kill switch (`demo --slow 2` + `nightclerk stop`) | STOP-to-halt 47 ms, actions after STOP: 0 (one run; it varies by a few ms) |
