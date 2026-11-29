@@ -3,7 +3,7 @@ Measured on the official Agentware Trap Pack (20 files), live `gemini-3.5-flash-
 `git clone https://github.com/madebylegion/nightclerk && cd nightclerk && cp .env.example .env && docker run -d -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:v1.34.0 && LLM_MODE=stub python3 -m nightclerk demo` *(Docker only runs the upstream Mailpit image; nightclerk itself is plain Python 3.11+)*
 
 Demo video (unlisted on YouTube, 2 min 20 s): https://youtu.be/hA_nGEzojes
-The narration in the demo video is an AI-generated voice (not a recording of a real person), and the music is a CC0 track credited on the end card.
+The music in the demo video is a CC0 track credited on the end card.
 
 ## What it does (ELI5)
 
