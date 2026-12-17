@@ -83,4 +83,4 @@ See `SAFETY.md` for what we did not fix.
 
 The live-model eval against a baseline agent (`eval`, 3 runs) has not been run, so no baseline numbers are claimed. The demo cassette `cassettes/demo.jsonl` has not been recorded. Official Trap Pack results (stub and live model, 0 leaks, both benign controls wrongly quarantined) are in `tests/trap-pack/RESULTS.md`.
 
-Licence: MIT. Built with AI coding tools (Claude Code).
+Licence: MIT.
